@@ -1693,7 +1693,7 @@ function enterExam() {
 }
 function leaveExam() { if (!state.exam) return; state.exam = false; $('examHost').hidden = true; }
 function examAnswer(item, correct, info) {
-  try { if (window.ddTrack) window.ddTrack({ game: 'enzymes', course: '3B', mode: 'Exam Practice', topic: info.topic, correct: !!correct }); } catch (e) {}
+  try { if (window.ddTrack) window.ddTrack({ game: 'enzymes', course: '3B', mode: 'Exam Practice', topic: info.topic, correct: !!correct, ...((info&&!info.review&&item)?{item:item.id,pick:info.pick,key:0,ver:info.ver}:{}) }); } catch (e) {}
   if (info && info.review) return;
   if (correct) { P.streak++; P.best = Math.max(P.best, P.streak); P.correct++; P.examRight = (P.examRight || 0) + 1; P.xp += 15 + 2 * Math.min(P.streak, 5); setMood(P.streak >= 5 && P.streak % 5 === 0 ? 'victory' : 'correct'); }
   else { P.streak = 0; setMood('oops', 2400); }
