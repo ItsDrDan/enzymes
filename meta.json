@@ -38,5 +38,12 @@
   ],
   "version": "4",
   "status": "working",
-  "logo": "logo.svg"
+  "logo": "logo.svg",
+  "provides": [
+    {
+      "what": "Enzyme Bench (free-play)",
+      "where": "index.html",
+      "use": "Copy the code from index.html (search for \"Bench\")"
+    }
+  ]
 }
