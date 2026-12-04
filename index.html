@@ -341,14 +341,14 @@ table.data.lab td.hi{color:#b4233d;font-weight:800}
 /* iOS: no double-tap zoom when buttons are tapped quickly; pinch zoom still works (2026-11-14) */ html{touch-action:manipulation}
 /* Touch targets: at least 44 px on phones (house rule, WCAG 2.2), 2026-11-14. Inline links inside sentences are exempt. */
 #skipBtn{min-height:44px}
-/* 🧭 Tour button (games/brand/tour.v1.js) sits under the intro text */
+/* 🧭 Tour button (games/brand/tour.v2.js) sits under the intro text */
 .tour-slot{margin-top:8px}.tour-slot:empty{display:none}
 </style>
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
-<script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <link rel="stylesheet" href="https://itsdrdan.github.io/textbook/css/widget-base.css">
 <script src="https://itsdrdan.github.io/textbook/js/fbx.js" defer></script>
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
@@ -1803,12 +1803,13 @@ function init() {
   if (sp.get('explore') === '1') { const d = $('ebExplore'); d.open = true; if (!document.getElementById('ebxView')) renderExplore(); ddJumpTo(() => $('ebExplore')); }
   setTimeout(() => { paintIcons(); }, 400);
   window.addEventListener('load', () => paintIcons());
-  /* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
+  /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
   if (window.ddTour) ddTour.init({ id: 'enzymes', button: '#tourSlot', isNew: () => !P.xp && !P.tried && !P.examRight, auto: () => !['topic', 'mode', 'fam', 'explore', 'view'].some(k => sp.has(k)), steps:()=>[
     ['#rulesBtn', 'The book button at the top opens the <b>Cheat sheet</b>: enzyme classes, graphs, and vitamins in one place.'],
     ['#cats', 'Start here. Tap a box to pick what to practice. You can pick more than one.'],
     ['.feature-row', '<b>Skill Check Prep</b> is 10 questions, then a study plan. <b>Exam Practice</b> is final-exam style questions.'],
-    ['#play', 'Your questions show up here. Stuck? Each one has <b>Hint</b>, <b>Step by step</b>, <b>Show answer</b>, and <b>Video</b>.'],
+    ['#emptyBox', 'Your question shows up here once you pick a box above.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. <b>Video</b> plays a matching lesson.'],
     ['#ebExplore', '🧪 <b>Enzyme Bench: free play</b>. Tap it to open. Change temperature, pH, substrate, or an inhibitor and watch the rate curve.'],
     ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos for this chapter. Tap it to open.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
 }
