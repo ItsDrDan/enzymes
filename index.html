@@ -1721,7 +1721,7 @@ function showReport() {
   $('quizAgain').onclick = startQuiz;
   if ($('practiceMissed')) $('practiceMissed').onclick = () => { state.sel = new Set(missed); afterSelect(); scrollToPlay(); };
   setMood(score >= 8 ? 'victory' : score >= 6 ? 'correct' : 'thinking');
-  if (score >= 8) confetti();
+  if (score >= 8) (window.ddParty&&ddParty.big(),confetti());
 }
 
 /* ---------- Exam Practice: Final Boss enzyme questions via the shared FBX module (textbook repo) ---------- */
@@ -1750,7 +1750,7 @@ function examAnswer(item, correct, info) {
 
 /* ---------- achievements, toasts, confetti ---------- */
 function checkAch() {
-  ACH.forEach(a => { if (!P.ach[a[0]] && a[5](P)) { P.ach[a[0]] = Date.now(); toast(a[3], a[4], 'Achievement unlocked!', a[1]); confetti(); setMood('victory', 0, true); $('say').textContent = `${a[1]} unlocked!`; } });
+  ACH.forEach(a => { if (!P.ach[a[0]] && a[5](P)) { P.ach[a[0]] = Date.now(); toast(a[3], a[4], 'Achievement unlocked!', a[1]); (window.ddParty&&ddParty.big(),confetti()); setMood('victory', 0, true); $('say').textContent = `${a[1]} unlocked!`; } });
   const r = rankOf(P.xp); if (P.rankSeen !== r.name) { if (P.rankSeen) toast('ach-skill', 'medal', 'New rank!', r.name); P.rankSeen = r.name; }
   save(); renderStats();
 }
