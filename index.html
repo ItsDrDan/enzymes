@@ -1263,6 +1263,8 @@ function ebSpec(fam,o){o=o||{};fam=fam||(EB_FAMS.length?EB_FAMS[Math.floor(Math.
 /*EBENCH-LOGIC-END*/
 
 const EB_RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* show bench feedback without pushing the question's top off the screen (also inside Canvas) */
+function ebReveal(sel){const el=$('art').querySelector(sel);if(!el)return;if(window.ddView)ddView.reveal(el,{keep:document.querySelector('#playArea .question')});else el.scrollIntoView({block:'nearest',behavior:EB_RM()?'auto':'smooth'});}
 function genBench(fam){const s=ebSpec(fam);const cur={...s.start};
  return {kind:'lab',bench:s,cur,stage:'predict',tag:{temp:'temperature',pH:'pH · '+s.enzyme,sub:'substrate',inh:s.start.inh==='comp'?'inhibitor (competitive)':'inhibitor (noncompetitive)'}[s.fam],art:'',prompt:'',exTried:[],
   hint:'Only one control changes; everything else stays at body conditions. Think about collisions, the enzyme’s shape, and how many active sites are free.',
@@ -1290,11 +1292,11 @@ function renderBench(){const q=state.q,s=q.bench,st=q.stage,steps=[['predict','P
 const escAttr=s=>String(s).replace(/"/g,'&quot;');
 function benchStage(q,st){q.stage=st;q.hint={predict:q.hint,try:'Drag the slider (or use the arrow keys) to the target. The red dot shows the activity at each setting.',explain:'Compare the activity before and after. Did the enzyme slow down, lose its shape, run out of free active sites, or get blocked?',apply:'Use the same reasoning as the lab: which factor changed, and what does it do to collisions, shape or free active sites?'}[st]||q.hint;renderBench();}
 function benchObserved(q){const s=q.bench;q.obs=`<div class="eb-obs"><div class="result-title"><span>👀</span> What the bench showed</div><p>${s.x.label}: ${s.fam==='sub'||s.fam==='inh'?(s.start[s.x.key]<=2?'low':'high')+' → '+(s.target>=18?'maximum':'higher'):s.start[s.x.key]+' → '+s.target+(s.x.unit?' '+s.x.unit:'')}. Activity: <b>${s.a0}% → ${s.a1}%</b>${s.fam==='inh'?` (without the inhibitor it would be ${s.free}%)`:''}.</p><p>${q.pred===s.predict.answer?'✅ Your prediction was right.':'Your prediction was <i>'+q.predHTML+'</i>. The bench says otherwise. That is fine: now figure out why.'}</p></div>`;
- q.exOpts=s.explain.opts.slice().sort(()=>Math.random()-.5);benchStage(q,'explain');$('art').querySelector('.eb-obs')?.scrollIntoView({block:'nearest',behavior:EB_RM()?'auto':'smooth'});}
+ q.exOpts=s.explain.opts.slice().sort(()=>Math.random()-.5);benchStage(q,'explain');ebReveal('.eb-obs');}
 document.addEventListener('click',e=>{const q=state.q;if(!q||q.kind!=='lab'||!q.bench||state.done)return;const b=e.target.closest('button');if(!b||b.disabled)return;const s=q.bench;
  if(b.dataset.ep){e.stopImmediatePropagation();q.pred=b.dataset.ep;q.predHTML=s.predict.opts.find(o=>o[0]===q.pred)[1];benchStage(q,'try');$('ebDial')?.focus({preventScroll:true});return}
  if(b.dataset.ee){e.stopImmediatePropagation();if(b.dataset.ee===s.explain.answer){q.exMsg='';const m=mcq({topic:q.topic,tag:q.tag,prompt:s.apply.q,right:s.apply.a,wrongs:s.apply.w.map(([t,why])=>[t,why,'bench:'+s.fam+'-apply']),solution:s.explain.right,hint:''});q.choices=m.choices;benchStage(q,'apply');q.kind='choice';$('choices').querySelector('.choice')?.focus({preventScroll:true});return}
-  q.exTried.push(b.dataset.ee);q.exMsg='<b>Not quite.</b> '+(s.explain.why[b.dataset.ee]||'Look at the graph again.');renderBench();$('art').querySelector('.eb-exfb')?.scrollIntoView({block:'nearest',behavior:EB_RM()?'auto':'smooth'});}},true);
+  q.exTried.push(b.dataset.ee);q.exMsg='<b>Not quite.</b> '+(s.explain.why[b.dataset.ee]||'Look at the graph again.');renderBench();ebReveal('.eb-exfb');}},true);
 document.addEventListener('input',e=>{if(e.target.id!=='ebDial')return;const q=state.q;if(!q||!q.bench||q.stage!=='try')return;const s=q.bench,k=s.x.key;q.cur[k]=+e.target.value;
  const v=$('art').querySelector('.eb-view');if(v)v.outerHTML=`<div class="eb-view">${ebGraph(q)}${ebReadout(q)}</div>`;const now=q.cur[k];$('ebNow').textContent=s.fam==='sub'||s.fam==='inh'?(now<=2?'low':now>=18?'very high':now>=10?'high':'medium'):now+(s.x.unit?' '+s.x.unit:'');e.target.setAttribute('aria-valuetext',now+(s.x.unit?' '+s.x.unit:''));
  if(now===s.target){e.target.disabled=true;setTimeout(()=>{if(state.q===q&&q.stage==='try')benchObserved(q)},EB_RM()?200:900);}});
@@ -1665,7 +1667,9 @@ function showSolution() {
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 function scrollToQuestion() {
-  const el = $('play'), r = el.getBoundingClientRect();
+  const el = $('play');
+  if (window.ddView) { ddView.toQuestion(el); return; }   // shared helper: works inside Canvas frames too
+  const r = el.getBoundingClientRect();
   const embedded = document.documentElement.classList.contains('dd-embedded');
   if (embedded || r.top < 0 || r.top > innerHeight * 0.35) { try { el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
 }
