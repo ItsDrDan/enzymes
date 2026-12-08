@@ -348,6 +348,7 @@ table.data.lab td.hi{color:#b4233d;font-weight:800}
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <link rel="stylesheet" href="https://itsdrdan.github.io/textbook/css/widget-base.css">
 <script src="https://itsdrdan.github.io/textbook/js/fbx.js" defer></script>
@@ -1758,7 +1759,7 @@ function toast(art, fb, title, text) {
   $('toasts').appendChild(t); setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200);
 }
 function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */
   const c = $('celebrationCanvas'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = (window.ddView&&ddView.screen?ddView.screen().height:innerHeight);
   const cols = ['#4b57d1', '#72c9a8', '#f28aa3', '#ffd36b', '#9fb0ff', '#b9a3e6'];
   const ps = Array.from({ length: 90 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.3, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, r: 4 + Math.random() * 4, c: pick(cols), a: Math.random() * 6 }));
