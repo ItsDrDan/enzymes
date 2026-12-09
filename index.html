@@ -67,7 +67,8 @@ main.panel{padding:20px;scroll-margin-top:calc(var(--topbar) + 10px)}
 .play-title{margin:0;font-size:1.2rem;font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);background:#fff;border-radius:12px;padding:10px 16px;font-weight:750;color:#34416a;min-height:48px}.btn:hover{background:#f6f7fc}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;font-size:1.02rem}.btn.primary:hover{background:var(--accent-d)}
-.btn.pulse{border-color:var(--amber-line);background:var(--amber);color:var(--amber-ink)}
+.btn.pulse,.actions .btn.dd-show.pulse{border-color:#e0a33a;background:var(--amber);color:var(--amber-ink);box-shadow:0 0 0 3px #f6d48a}
+.chooser>.dd-group:first-child{margin-top:4px}.next-row:has(#nextBtn[hidden]){display:none}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tag{font-size:.78rem;font-weight:800;color:var(--muted);background:#f2f3f8;border-radius:99px;padding:4px 10px}.tag.quiz{background:var(--lav);color:#4b4590}
 .coach{display:flex;gap:10px;align-items:flex-start;background:var(--accent);color:#fff;border-radius:14px;padding:11px 15px;margin-bottom:12px;font-size:1.04rem;font-weight:700;line-height:1.4}.coach:empty{display:none}
 .question{border:1px solid var(--line);border-radius:var(--r-md);background:#fbfbfe;padding:16px}
@@ -178,7 +179,7 @@ dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;wi
 .foot{text-align:center;font-size:.82rem;color:var(--faint);margin:18px 0 6px}
 
 @media(max-width:760px){
- .tb{gap:8px;padding:8px 10px}.tb-brand{font-size:1rem}.tb-brand img{width:34px;height:34px}.tb-xp{min-width:0}.tb-xp .xpbar{width:70px}.tb-btn .lbl{display:none}
+ .tb{gap:8px;padding:8px 10px}.tb-brand{font-size:1rem}.tb-brand img{width:34px;height:34px}.tb-xp{min-width:0}.tb-xp .xpbar{width:70px}.tb-btn{flex-direction:column;justify-content:center;gap:2px;padding:4px 10px;font-size:11px;line-height:1}.tb-btn .lbl{display:block} /* top-bar icons say what they are (button standard 2026-12-08) */
  .topbar{position:relative}
  .seg button{padding:8px 13px}.intro img{width:64px;height:64px}
  .mode-switch,.featured{grid-template-columns:1fr}.mode-switch button{min-height:70px}
@@ -368,18 +369,21 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
  <button type="button" class="tb-btn" id="rulesBtn" aria-label="Open the enzyme cheat sheet"><span data-icon="book" aria-hidden="true"></span><span class="lbl">Cheat sheet</span></button>
 </div></header>
 <div class="wrap">
- <section class="intro"><img class="intro-logo" data-art="logo-256" data-fb-src="logo.svg" alt="Enzyme Engine logo"><div><p class="eyebrow">CHEM 3B · Chapter 11: Enzymes and Vitamins</p><h1>Enzyme Engine</h1><p class="lede">Classify enzymes, read the activity graphs, spot the inhibitor, and match every vitamin to its job.</p><div id="tourSlot" class="tour-slot"></div></div></section>
+ <section class="intro"><img class="intro-logo" data-art="logo-256" data-fb-src="logo.svg" alt="Enzyme Engine logo"><div><p class="eyebrow">CHEM 3B · Chapter 11: Enzymes and Vitamins</p><h1>Enzyme Engine</h1><p class="lede">Classify enzymes, read the activity graphs, spot the inhibitor, and match every vitamin to its job.</p></div></section>
+ <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick one or more boxes</span></li><li><i>2</i><span>Tap your answer</span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+ <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul><li>Tap one or more boxes. Each box opens its topics; turn each one on or off.</li><li>Some questions are a picture: tap the right part of it. Lab questions ask for a guess first, and wrong guesses cost nothing.</li><li><b>💡 Hint</b> gives a clue. <b>Step by step</b> walks you through it. <b>👀 Show answer</b> shows it (it counts as Assisted and keeps your streak).</li><li><b>Skip ↻</b> gives you a different question.</li><li><b>Cheat sheet</b> (top right) has the enzyme classes, graphs and vitamins in one place.</li><li>Ready? <b>Skill Check Prep</b> is 10 questions, then a study plan. <b>Exam Practice</b> is final-exam style.</li><li><b>🧪 Enzyme Bench</b> (below the questions) lets you move every control and watch the rate curve.</li></ul></details></div>
  <section class="chooser" aria-labelledby="pickTitle">
-  <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice? <small>Pick one or more.</small></h2>
+  <h2 class="dd-group" id="pickTitle"><i>1</i>Practice <small>· pick one or more</small></h2>
   <div class="cats five six" id="cats"></div>
-  <div class="chips-wrap" id="chipsWrap" hidden><h3 class="pick-title small"><span class="stepnum">2</span>Topics <small>Tap to turn on or off. Mix as many as you like.</small></h3><div class="chips" id="chips"></div></div>
+  <div class="chips-wrap" id="chipsWrap" hidden><h3 class="pick-title small">Topics <small>Tap to turn on or off. Mix as many as you like.</small></h3><div class="chips" id="chips"></div></div>
+  <h2 class="dd-group"><i>2</i>Test yourself</h2>
   <div class="feature-row">
    <button type="button" class="skill-card" id="skillCard"><img data-art="skillcheck" data-fb="trophy" alt=""><span><b>Skill Check Prep</b><small>10 questions, one per lecture goal, then a study plan.</small></span><span class="go" data-icon="arrow" aria-hidden="true"></span></button>
    <button type="button" class="skill-card exam" id="examCard"><img data-art="exam" data-fb="medal" alt=""><span><b>Exam Practice</b><small>Final-exam style multiple choice on enzymes and vitamins.</small></span><span class="go" data-icon="arrow" aria-hidden="true"></span></button>
   </div>
  </section>
  <main class="panel" id="play">
-  <div class="play-head"><div class="play-left"><div class="mascot" id="mascot" data-mood="idle" role="img" aria-label="Enzo the enzyme is waiting"></div><div><h2 class="play-title" id="playTitle"></h2><div class="mascot-say" id="say"></div></div></div><button type="button" id="skipBtn" class="btn">New question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+  <div class="play-head"><div class="play-left"><div class="mascot" id="mascot" data-mood="idle" role="img" aria-label="Enzo the enzyme is waiting"></div><div><h2 class="play-title" id="playTitle"></h2><div class="mascot-say" id="say"></div></div></div><button type="button" id="skipBtn" class="btn dd-btn-quiet">Skip ↻</button></div>
   <div class="coach" id="coach" role="status" aria-live="polite"></div>
   <div class="empty" id="emptyBox"><span data-icon="arrow" aria-hidden="true"></span> Pick something above to get your first question.</div>
   <section id="reportBox" class="example" hidden></section>
@@ -390,10 +394,10 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
    <section class="question"><div class="equation" id="equation"></div><div id="scenario"></div><div id="art"></div><p class="prompt" id="prompt"></p></section>
    <div class="choices" id="choices"></div>
    <div class="feedback" id="feedback" role="status" aria-live="polite" tabindex="-1"></div>
-   <div class="actions"><button type="button" class="btn" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn" id="guideBtn" aria-pressed="false"><span data-icon="levels" aria-hidden="true"></span>Step by step</button><button type="button" class="btn" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
+   <div class="next-row"><button type="button" id="nextBtn" class="btn primary dd-btn" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+   <div class="actions"><button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn dd-btn-soft dd-show" id="solBtn"><span data-icon="eye" aria-hidden="true"></span>Show answer</button><button type="button" class="btn dd-btn-quiet" id="guideBtn" aria-pressed="false"><span data-icon="levels" aria-hidden="true"></span>Step by step</button><button type="button" class="btn dd-btn-quiet" id="videoBtn"><span data-icon="video" aria-hidden="true"></span>Video</button></div>
    <div class="guide" id="guide" hidden></div>
    <div class="detail" id="hintBox" hidden></div>
-   <div class="next-row"><button type="button" id="nextBtn" class="btn primary" hidden>Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
   </div>
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you'll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
  </main>
@@ -1573,6 +1577,7 @@ function newQuestion(focus) {
   ch.innerHTML = q.kind === 'choice' ? q.choices.map((c, i) => `<button type="button" class="choice" data-choice="${i}">${c.html}</button>`).join('') : '';
   $('feedback').className = 'feedback'; $('feedback').innerHTML = '';
   $('hintBox').hidden = true; $('nextBtn').hidden = true; $('solBtn').classList.remove('pulse');
+  $('hintBtn').hidden = false; $('solBtn').hidden = false;
   $('guideBtn').hidden = !q.steps || !q.steps.length; setGuide(state.guideOn && !state.quiz);
   setVideoFor(q.video || T.video);
   if (q.kind === 'lab') renderBench();
@@ -1644,6 +1649,7 @@ function finishQuestion() {
   const q = state.q;
   if (q.kind === 'choice') document.querySelectorAll('#choices .choice').forEach((b, i) => { b.disabled = true; if (q.choices[i].ok) { b.classList.add('right'); markRes(b, true); } });
   if (q.kind === 'hit') { $('art').classList.add('done-dgm'); const t = $('art').querySelector(`[data-hit="${q.target}"]`); if (t) { t.classList.add('right'); ariaRes(t, true); } const n = $('art').querySelector('.tap-note'); if (n) n.remove(); }
+  $('hintBtn').hidden = true; $('solBtn').hidden = true; /* one filled button at a time: Next question → under the explanation; Step by step and Video stay for review */
   $('nextBtn').hidden = false;
   $('nextBtn').innerHTML = (state.quiz && state.quiz.i === state.quiz.plan.length - 1 ? 'See my results ' : 'Next question ') + ico('arrow');
   if (!coarse()) { try { $('nextBtn').focus({ preventScroll: true }); } catch (e) {} }
@@ -1844,10 +1850,12 @@ function init() {
   /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
   if (window.ddTour) ddTour.init({ id: 'enzymes', button: '#tourSlot', isNew: () => !P.xp && !P.tried && !P.examRight, auto: () => !['topic', 'mode', 'fam', 'explore', 'view'].some(k => sp.has(k)), steps:()=>[
     ['#rulesBtn', 'The book button at the top opens the <b>Cheat sheet</b>: enzyme classes, graphs, and vitamins in one place.'],
-    ['#cats', 'Start here. Tap a box to pick what to practice. You can pick more than one.'],
-    ['.feature-row', '<b>Skill Check Prep</b> is 10 questions, then a study plan. <b>Exam Practice</b> is final-exam style questions.'],
+    ['.dd-tips', '<b>More tips</b>: picture questions, lab guesses, and where everything is.'],
+    ['#cats', '<b>Practice</b>: start here. Tap a box to pick what to practice. You can pick more than one.'],
+    ['.feature-row', '<b>Test yourself</b> when you are ready: <b>Skill Check Prep</b> is 10 questions, then a study plan. <b>Exam Practice</b> is final-exam style questions.'],
     ['#emptyBox', 'Your question shows up here once you pick a box above.'],
-    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. <b>Video</b> plays a matching lesson.'],
+    ['#play .actions', 'Stuck? Tap <b>Hint</b>, then <b>Show answer</b>. <b>Video</b> plays a matching lesson. After you answer, <b>Next question →</b> shows up right under the explanation.'],
+    ['#skipBtn', 'Want a different question? Tap <b>Skip ↻</b>.'],
     ['#ebExplore', '🧪 <b>Enzyme Bench: free play</b>. Tap it to open. Change temperature, pH, substrate, or an inhibitor and watch the rate curve.'],
     ['#videoSection', '<b>Learn with Dr. Dan</b>: short videos for this chapter. Tap it to open.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length}) });
 }
