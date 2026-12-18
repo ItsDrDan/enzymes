@@ -1,6 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enzyme Engine • Enzymes & Vitamins • Dr. Dan</title>
+<meta property="og:title" content="Enzyme Engine • Enzymes & Vitamins • Dr. Dan">
+<meta property="og:description" content="CHEM 3B enzyme practice: key terms, the active site, lock-and-key vs induced fit, activation energy, the six enzyme classes, activity graphs, inhibitors, regulation, cofactors and vitamins, plus final-exam practice.">
+<meta property="og:image" content="https://itsdrdan.github.io/games/assets/games/enzymes.webp">
+<meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="CHEM 3B enzyme practice: key terms, the active site, lock-and-key vs induced fit, activation energy, the six enzyme classes, activity graphs, inhibitors, regulation, cofactors and vitamins, plus final-exam practice.">
 <link rel="icon" type="image/webp" href="assets/mascot/enzo-idle.webp">
 <style>
@@ -165,10 +170,10 @@ details.section>summary small{display:block;font-family:var(--font);font-weight:
 .chapter-links{display:flex;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:.92rem}.chapter-links a{color:var(--accent-d);font-weight:750}
 
 /* rules dialog */
-dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;width:min(820px,calc(100vw - 16px));max-height:90vh}dialog::backdrop{background:#15182b80}
+dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;width:min(820px,calc(100vw - 16px));max-height:90vh;max-height:90dvh}dialog::backdrop{background:#15182b80}
 .modal-head{position:sticky;top:0;background:#fff;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head strong{font-family:var(--font-display);font-weight:600;font-size:1.15rem}
 .close-btn{width:44px;height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:1.2rem}
-.modal-body{overflow:auto;padding:16px 18px;max-height:calc(90vh - 70px)}
+.modal-body{overflow:auto;padding:16px 18px;max-height:calc(90vh - 70px);max-height:calc(90dvh - 70px)}
 .rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rule{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fbfbfe}.rule h3{margin:0 0 4px;font-size:1rem}.rule p{margin:3px 0;font-size:.95rem}
 .rule.wide{grid-column:1/-1}
 
@@ -392,6 +397,13 @@ table.data.lab td.hi{color:#b4233d;font-weight:800}
    qbWhy(item, picked, ctx) returns a short reason the picked wrong choice is wrong, or '' if it can't tell (or is offline). */
 function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picked,ctx)||''):''}catch(e){return ''}}
 </script>
+<style id="dd-safe-area">/* iPhone notch and home bar (viewport-fit=cover) */
+html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.topbar{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin-left:calc(-1*env(safe-area-inset-left));margin-right:calc(-1*env(safe-area-inset-right))}
+.toasts{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+/* phone turned sideways (short screen): keep bars from eating the height */
+@media (orientation:landscape) and (max-height:500px){.topbar{position:static}}
+</style>
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
 <header class="topbar"><div class="tb">
