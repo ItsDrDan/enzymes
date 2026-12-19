@@ -636,9 +636,9 @@ function genTerms() {
     return mcq({ topic: 'terms', tag: 'Vocabulary', scenario: `<p class="scenario">${def[0].toUpperCase() + def.slice(1)}.</p>`, prompt: 'Which term matches this description?', right: term, wrongs: wr, solution: `<b>${term}</b>: ${def}.`, hint: 'Picture the enzyme cycle: E + S → ES → E + P.', grid: true });
   }
   const pool = TERMS.filter(t => t[0] !== term && t[0] !== conf);
-  const wr = shuffle(pool).slice(0, conf ? 2 : 3).map(t => [t[1][0].toUpperCase() + t[1].slice(1), `That describes a ${t[0].toLowerCase()}.`]);
-  if (conf) { const c = TERMS.find(t => t[0] === conf); wr.push([c[1][0].toUpperCase() + c[1].slice(1), `That is a ${conf.toLowerCase()}, not a ${term.toLowerCase()}.`, 'terms:' + slug(term) + '-vs-' + slug(conf)]); }
-  return mcq({ topic: 'terms', tag: 'Vocabulary', prompt: `What is a <b>${term.toLowerCase()}</b>?`, right: def[0].toUpperCase() + def.slice(1), wrongs: wr, solution: `<b>${term}</b>: ${def}.`, hint: term === 'Cofactor' || term === 'Coenzyme' ? 'CO-FACTOR = metal ion (inorganic). CO-ENZYME = organic, from a vitamin.' : 'Picture the enzyme cycle: E + S → ES → E + P.' });
+  const wr = shuffle(pool).slice(0, conf ? 2 : 3).map(t => [t[1][0].toUpperCase() + t[1].slice(1), `That describes ${aan(t[0])} ${t[0].toLowerCase()}.`]);
+  if (conf) { const c = TERMS.find(t => t[0] === conf); wr.push([c[1][0].toUpperCase() + c[1].slice(1), `That is ${aan(conf)} ${conf.toLowerCase()}, not ${aan(term)} ${term.toLowerCase()}.`, 'terms:' + slug(term) + '-vs-' + slug(conf)]); }
+  return mcq({ topic: 'terms', tag: 'Vocabulary', prompt: `What is ${aan(term)} <b>${term.toLowerCase()}</b>?`, right: def[0].toUpperCase() + def.slice(1), wrongs: wr, solution: `<b>${term}</b>: ${def}.`, hint: term === 'Cofactor' || term === 'Coenzyme' ? 'CO-FACTOR = metal ion (inorganic). CO-ENZYME = organic, from a vitamin.' : 'Picture the enzyme cycle: E + S → ES → E + P.' });
 }
 
 const PART_QS = [
@@ -721,6 +721,7 @@ function genSpecific() {
 /* ===================== 2. Classify Enzymes ===================== */
 const CLS6 = ['Oxidoreductase', 'Transferase', 'Hydrolase', 'Lyase', 'Isomerase', 'Ligase'];
 // three wrong classes; at least one has a longer name than the right one (when one exists), so length is no clue
+const aan = w => /^[aeiou]/i.test(String(w).replace(/<[^>]+>/g, '').trim()) ? 'an' : 'a';
 const clsWrongs = c => { const o = shuffle(CLS6.filter(x => x !== c)).slice(0, 3); if (!o.some(x => x.length > c.length)) { const up = CLS6.filter(x => x !== c && !o.includes(x) && x.length > c.length); if (up.length) o[0] = pick(up); } return o; };
 const CLSWHY = { Oxidoreductase: 'catalyze redox: hydrogens or electrons move to or from a coenzyme such as NAD^+ or FAD, or O_2 is used', Transferase: 'move a functional group (phosphate, amino, acetyl) from one molecule to another', Hydrolase: 'break a bond by adding water (hydrolysis), splitting one molecule into two', Lyase: 'add or remove a small molecule (H_2O, CO_2, NH_3) without hydrolysis, often making or breaking a double bond', Isomerase: 'rearrange one molecule into an isomer (same formula in and out)', Ligase: 'join two molecules into one, using the energy of ATP' };
 const CLUE = { Oxidoreductase: 'NAD^+, FAD or O_2 gains or loses hydrogen (redox)', Transferase: 'A group moves from one molecule to another', Hydrolase: 'Water splits one molecule into two pieces', Lyase: 'A small molecule (H_2O, CO_2, NH_3) is added or removed, no splitting by water', Isomerase: 'One molecule rearranges (same formula)', Ligase: 'Two molecules are joined, and ATP is spent' };
@@ -765,14 +766,15 @@ const ENZ = [
 function classWhy(picked, correct, name, rxn) {
   const pair = picked + '>' + correct;
   const special = {
-    'Hydrolase>Lyase': /H_2O/.test(rxn) ? 'Water is added to or removed from one molecule here; it does not split a molecule into two pieces. That is a lyase (a hydratase or dehydratase).' : 'No water is used to split anything. A small molecule is removed, which makes this a lyase.',
+    'Hydrolase>Lyase': /H_2O/.test(rxn) ? 'Water is added to or removed from one molecule here; it does not split a molecule into two pieces. That is a lyase (a hydratase or dehydratase).' : /aldolase/i.test(name) ? 'No water is used: a C–C bond simply breaks, without water or oxidation, splitting one sugar into two smaller ones. That makes it a lyase.' : 'No water is used to split anything. A small molecule is removed, which makes this a lyase.',
     'Lyase>Hydrolase': 'Water is a reactant that splits the substrate into smaller pieces. That is hydrolysis.',
     'Lyase>Ligase': /carboxylase/i.test(name) ? 'CO_2 is being joined on, and ATP pays for it. CARBOXYlases are ligases; DEcarboxylases (removing CO_2) are lyases.' : 'Two molecules are joined into one, and ATP pays for it. That is a ligase (a synthetase); a lyase never uses ATP.',
     'Transferase>Ligase': 'ATP is spent as energy to join two molecules. That is a ligase (synthetase or carboxylase).',
-    'Ligase>Transferase': /kinase/i.test(name) ? 'ATP gives its phosphate group to the substrate. Handing a group over is a transfer: kinases are transferases.' : /synthase/i.test(name) ? 'No ATP is spent here: an acetyl group is transferred. A synthASE that uses no ATP is classified as a transferase.' : 'A group is moved from one molecule to another; no ATP is used to join them.',
+    'Ligase>Transferase': /kinase/i.test(name) ? (/ADP/.test(String(rxn).split('→')[0]) || /pyruvate kinase|phosphoglycerate kinase/i.test(name) ? 'The substrate hands its phosphate group to ADP, making ATP. Handing a group over is a transfer: kinases are transferases.' : 'ATP gives its phosphate group to the substrate. Handing a group over is a transfer: kinases are transferases.') : /synthase/i.test(name) ? 'No ATP is spent here: an acetyl group is transferred. A synthASE that uses no ATP is classified as a transferase.' : 'A group is moved from one molecule to another; no ATP is used to join them.',
     'Transferase>Oxidoreductase': 'A coenzyme (NAD^+/NADH, NADPH or FAD) or O_2 gains or loses hydrogen while the substrate is oxidized or reduced. That is a redox reaction, not a group transfer.',
     'Isomerase>Oxidoreductase': 'The formula changes: two H (or electrons) move between the substrate and a coenzyme or O_2. Look for NAD^+/NADH, NADPH, FAD/FADH_2 or O_2.',
     'Hydrolase>Oxidoreductase': 'No water splits the substrate here. Hydrogen (or electrons) moves between the substrate and NAD^+/NADH, NADPH, FAD, O_2 or H_2O_2: that makes it redox.',
+    'Lyase>Oxidoreductase': /CO_2|pyruvate dehydrogenase|isocitrate|ketoglutarate dehydrogenase/i.test(name + ' ' + rxn) ? 'CO_2 does leave, but NAD^+ is also reduced to NADH, so this is an oxidative decarboxylation. Any step that reduces a coenzyme is redox: the class is oxidoreductase.' : 'Hydrogens do leave the substrate, but they go to a coenzyme (NAD^+ or FAD) or to O_2, which is reduced. Moving hydrogens to a coenzyme is redox: the class is oxidoreductase.',
     'Isomerase>Lyase': 'The formula changes: a small molecule leaves or adds. An isomerase keeps the same formula.',
     'Lyase>Isomerase': 'Nothing is added or removed: the same atoms are just rearranged.'
   }[pair];
@@ -807,13 +809,13 @@ const NAMES = [
 const nameBag = bag(NAMES.map(n => ['cls', n]).concat(NAMES.map(n => ['does', n]), NAMES.map(n => ['which', n])));
 function genNames() {
   const [k, [nm, does, c]] = nameBag();
-  if (k === 'cls') return mcq({ topic: 'names', tag: 'Name → class', prompt: `A <b>${nm}</b> belongs to which enzyme class?`, right: c, wrongs: clsWrongs(c).map(p => [p, `${p}s ${CLSWHY[p]}. A ${nm} ${does}.`, 'names:' + slug(nm) + '-as-' + p.toLowerCase()]), keep: CLS6, grid: true, solution: `A <b>${nm}</b> ${does}, so it is a <b>${c.toLowerCase()}</b>.`, hint: 'Break the name apart: de- means remove, the middle tells you what is moved, -ase means enzyme.' });
+  if (k === 'cls') return mcq({ topic: 'names', tag: 'Name → class', prompt: `${aan(nm) === 'an' ? 'An' : 'A'} <b>${nm}</b> belongs to which enzyme class?`, right: c, wrongs: (nm === 'deaminase' ? shuffle(CLS6.filter(x => x !== c && x !== 'Lyase' && x !== 'Hydrolase')).slice(0, 3) : clsWrongs(c)).map(p => [p, `${p}s ${CLSWHY[p]}. ${aan(nm) === 'an' ? 'An' : 'A'} ${nm} ${does}.`, 'names:' + slug(nm) + '-as-' + p.toLowerCase()]), keep: CLS6, grid: true, solution: `${aan(nm) === 'an' ? 'An' : 'A'} <b>${nm}</b> ${does}, so it is ${aan(c)} <b>${c.toLowerCase()}</b>.`, hint: 'Break the name apart: de- means remove, the middle tells you what is moved, -ase means enzyme.' });
   const others = shuffle(NAMES.filter(n => n[0] !== nm && n[2] !== c)).slice(0, 3);
-  if (k === 'does') return mcq({ topic: 'names', tag: 'What does it do?', prompt: `What does a <b>${nm}</b> do?`, right: does[0].toUpperCase() + does.slice(1), wrongs: others.map(n => [n[1][0].toUpperCase() + n[1].slice(1), `That describes a ${n[0]}.`, 'names:' + slug(nm) + '-vs-' + slug(n[0])]), solution: `A <b>${nm}</b> ${does} (${c.toLowerCase()}).`, hint: 'de- = remove. carboxyl = CO_2. amin = NH_2/NH_3. hydr = water. kin = phosphate from ATP.' });
+  if (k === 'does') return mcq({ topic: 'names', tag: 'What does it do?', prompt: `What does ${aan(nm)} <b>${nm}</b> do?`, right: does[0].toUpperCase() + does.slice(1), wrongs: others.map(n => [n[1][0].toUpperCase() + n[1].slice(1), `That describes ${aan(n[0])} ${n[0]}.`, 'names:' + slug(nm) + '-vs-' + slug(n[0])]), solution: `${aan(nm) === 'an' ? 'An' : 'A'} <b>${nm}</b> ${does} (${c.toLowerCase()}).`, hint: 'de- = remove. carboxyl = CO_2. amin = NH_2/NH_3. hydr = water. kin = phosphate from ATP.' });
   const similar = { decarboxylase: 'carboxylase', carboxylase: 'decarboxylase', dehydratase: 'hydratase', hydratase: 'dehydratase', dehydrogenase: 'reductase', reductase: 'dehydrogenase' }[nm];
-  let wr = others.map(n => [n[0].replace(/ \(.*\)$/, ''), `A ${n[0]} ${n[1]}.`]);
-  if (similar) wr = [[similar, `Careful: a ${similar} ${NAMES.find(n => n[0] === similar)[1]}. Watch the “de-”.`, 'names:' + slug(nm) + '-vs-' + slug(similar)], ...wr.filter(w => w[0] !== similar).slice(0, 2)];
-  return mcq({ topic: 'names', tag: 'Which enzyme?', scenario: `<p class="scenario">This enzyme ${fm(does)}.</p>`, prompt: 'Which kind of enzyme is it?', right: nm.replace(/ \(.*\)$/, ''), wrongs: wr, grid: true, solution: `A <b>${nm}</b> ${fm(does)}. It is a ${c.toLowerCase()}.`, hint: 'de- means remove. Without de-, the group is added.' });
+  let wr = others.map(n => [n[0].replace(/ \(.*\)$/, ''), `${aan(n[0]) === 'an' ? 'An' : 'A'} ${n[0]} ${n[1]}.`]);
+  if (similar) wr = [[similar, `Careful: ${aan(similar)} ${similar} ${NAMES.find(n => n[0] === similar)[1]}. Watch the “de-”.`, 'names:' + slug(nm) + '-vs-' + slug(similar)], ...wr.filter(w => w[0] !== similar).slice(0, 2)];
+  return mcq({ topic: 'names', tag: 'Which enzyme?', scenario: `<p class="scenario">This enzyme ${fm(does)}.</p>`, prompt: 'Which kind of enzyme is it?', right: nm.replace(/ \(.*\)$/, ''), wrongs: wr, grid: true, solution: `${aan(nm) === 'an' ? 'An' : 'A'} <b>${nm}</b> ${fm(does)}. It is ${aan(c)} ${c.toLowerCase()}.`, hint: 'de- means remove. Without de-, the group is added.' });
 }
 
 /* ===================== 3. Enzyme Activity ===================== */
@@ -837,6 +839,7 @@ const PLOT_ITEMS = [
 const plotBag = bag(PLOT_ITEMS.map((_, i) => i));
 function genPlot() { const x = PLOT_ITEMS[plotBag()](); const q = mcq({ topic: 'plot', tag: x.tag, art: x.art || '', prompt: x.q, right: x.a, wrongs: x.w, solution: x.why, hint: x.h, html: x.html, keep: x.keep, grid: x.grid }); if (x.html) q.answer = 'the graph shown in green'; return q; }
 
+const HEXO = { n: 'hexokinase', where: 'cytosol of cells', ph: 7.4 }; /* the Mg2+ cofactor item (last in PRED) always uses a real kinase */
 const OPT_ENZ = [{ n: 'trypsin', where: 'small intestine', ph: 8 }, { n: 'pepsin', where: 'stomach', ph: 2 }, { n: 'sucrase', where: 'small intestine', ph: 6.2 }, { n: 'salivary amylase', where: 'mouth', ph: 6.8 }];
 const UP = 'Rate increases', DN = 'Rate decreases', NC = 'Rate unchanged';
 const PRED = [
@@ -853,12 +856,12 @@ const PRED = [
   e => ({ c: 'A competitive inhibitor is present. Now <b>a large amount of substrate is added</b>.', a: UP, r: 'Extra substrate out-competes a competitive inhibitor for the active site.', cat: 'Inhibitor or cofactor' }),
   e => ({ c: 'A <b>noncompetitive inhibitor</b> is added.', a: DN, r: 'It binds away from the active site and changes the enzyme’s shape, so fewer enzymes work.', cat: 'Inhibitor or cofactor' }),
   e => ({ c: 'A little <b>Hg<sup>2+</sup></b> (mercury ion) gets into the solution.', a: DN, r: 'Heavy metal ions bind –SH groups and permanently change the enzyme’s shape.', cat: 'Inhibitor or cofactor' }),
-  e => ({ c: 'The enzyme is a kinase that needs Mg<sup>2+</sup>, and none was present. Now <b>Mg<sup>2+</sup> is added</b>.', a: UP, r: 'Mg<sup>2+</sup> is the metal-ion cofactor the kinase needs to work.', cat: 'Inhibitor or cofactor' })
+  e => ({ c: 'Hexokinase is a kinase that needs Mg<sup>2+</sup>, and none was present. Now <b>Mg<sup>2+</sup> is added</b>.', a: UP, r: 'Mg<sup>2+</sup> is the metal-ion cofactor the kinase needs to work.', cat: 'Inhibitor or cofactor' })
 ];
 const WRONG_R = ['Enzymes are used up, so the rate must change.', 'Enzymes only respond to temperature.', 'The equilibrium shifts, so the rate changes.', 'Changing conditions never matters once the enzyme is bound.'];
 const predBag = bag(PRED.map((_, i) => i));
 function genPredict() {
-  const i = predBag(), e = pick(OPT_ENZ), x = PRED[i](e), keep = [UP, DN, NC];
+  const i = predBag(), e = i === PRED.length - 1 ? HEXO : pick(OPT_ENZ), x = PRED[i](e), keep = [UP, DN, NC];
   const why = {}; why[UP] = 'Would this give the enzyme more active sites, more collisions, or a better shape?'; why[DN] = 'Would this take active sites away, slow the molecules down, or damage the enzyme’s shape?'; why[NC] = 'Something about the enzyme’s situation did change here.';
   return mcq({ topic: 'predict', tag: x.cat, scenario: `<p class="scenario">An enzyme-catalyzed reaction uses <b>${e.n}</b>, which works in the ${e.where} with an optimum pH of ${e.ph} and an optimum temperature of 37 °C.</p>`, prompt: `${x.c} What happens to the rate?`, right: x.a, wrongs: keep.filter(k => k !== x.a).map(k => [k, why[k], 'predict:' + i + '-' + slug(k)]), keep, arrows: true,
     html: t => `<span class="big">${t === UP ? '↑' : t === DN ? '↓' : '='}</span>${t}`, solution: `<b>${x.a}.</b> ${x.r}`, hint: 'Ask: did the number of working active sites, the collisions, or the enzyme’s shape change?',
@@ -1072,7 +1075,7 @@ function genHealth(topic) {
 }
 
 /* ===================== 5. Cofactors & Vitamins ===================== */
-const METALS = [['Zn^2+', 'carboxypeptidase and carbonic anhydrase'], ['Mg^2+', 'kinases that use ATP, such as hexokinase'], ['Fe^2+', 'catalase and the cytochromes (heme enzymes)'], ['Cu^2+', 'cytochrome c oxidase']];
+const METALS = [['Zn^2+', 'carboxypeptidase and carbonic anhydrase'], ['Mg^2+', 'kinases that use ATP, such as hexokinase'], ['Fe^2+', 'catalase and the cytochromes (heme enzymes)'], ['Cu^2+', 'tyrosinase, the enzyme that makes the pigment melanin']]  /* not cytochrome c oxidase: it holds heme iron as well as copper, so Fe2+ would also be right */;
 const COF_ITEMS = [
   ...METALS.map(m => () => ({ tag: 'Metal-ion cofactors', q: `Which metal-ion cofactor is needed by <b>${m[1]}</b>?`, a: m[0], w: METALS.filter(x => x !== m).map(x => [x[0], `${fm(x[0])} is the cofactor for ${x[1]}.`, 'cofactor:metal']), why: `${fm(m[0])} is the cofactor for ${m[1]}. Metal ions form coordinate covalent bonds with N or O atoms in the active site.`, h: 'Kinases pair with the ion that sits on ATP; heme enzymes use iron; carbonic anhydrase uses zinc.', grid: true })),
   () => ({ tag: 'Cofactor or coenzyme?', q: 'Which of these metal ions does <b>not</b> act as an enzyme cofactor?', a: 'Hg^2+', w: [['Mg^2+', 'Mg^2+ is the cofactor for kinases.'], ['Fe^2+', 'Fe^2+ is the cofactor in heme enzymes.'], ['Zn^2+', 'Zn^2+ is the cofactor for carboxypeptidase.']], why: 'Hg<sup>2+</sup> (mercury) is a heavy-metal <b>poison</b>: it binds –SH groups and inhibits enzymes. Mg<sup>2+</sup>, Fe<sup>2+</sup>, Zn<sup>2+</sup> (and Ni<sup>2+</sup>) are cofactors.', h: 'Which one is a heavy-metal poison?', grid: true }),
@@ -1238,14 +1241,14 @@ const ENZ_VIT = [
   ['Pyruvate carboxylase', 'adds CO_2 to pyruvate to make oxaloacetate (carboxylation)', 5],
   ['Succinate dehydrogenase', 'removes two hydrogens from succinate to make fumarate (FAD → FADH_2)', 1],
   ['Thymidylate synthase', 'adds a one-carbon group to make thymine, a DNA base', 6],
-  ['Pyruvate dehydrogenase', 'removes CO_2 from pyruvate (decarboxylation)', 0]
+  ['Pyruvate dehydrogenase', 'removes CO_2 from pyruvate (decarboxylation)', 0, [1, 2, 3]]  /* PDH also uses FAD, NAD+ and CoA (B2, B3, B5), so those are never offered as wrong */
 ];
 const vcBag = bag(VITCASES.map((_, i) => ['case', i]).concat(ENZ_VIT.map((_, i) => ['enz', i])));
 function genVitCase() {
   const [k, i] = vcBag();
   if (k === 'case') { const x = VITCASES[i]; return mcq({ topic: 'vitcase', tag: x.tag, scenario: `<p class="scenario">${fm(x.s)}</p>`, prompt: fm(x.q), right: x.a, wrongs: x.w, solution: x.why, hint: x.h }); }
-  const [enz, does, bi] = ENZ_VIT[i], b = BV[bi], others = shuffle(BV.filter(x => x !== b)).slice(0, 3);
-  return mcq({ topic: 'vitcase', tag: 'Enzyme → vitamin', scenario: `<p class="scenario"><b>${enz}</b> ${fm(does)}.</p>`, prompt: 'Its coenzyme is made from which vitamin?', right: b.v, wrongs: others.map(x => [x.v, `${x.v} makes ${fm(x.co)}, used for ${fm(x.job)}.`, 'vitcase:enz-' + slug(b.v) + '-vs-' + slug(x.v)]), grid: true, solution: `This step needs <b>${fm(b.co)}</b>, made from <b>${b.v}</b>: ${fm(b.job)}.`, hint: 'First name the coenzyme from what the step does (hydrogens: NAD^+ or FAD; amino group: PLP; CO_2 added: biotin; CO_2 removed: TPP; one-carbon group: THF), then its vitamin.' });
+  const [enz, does, bi, notWrong = []] = ENZ_VIT[i], b = BV[bi], others = shuffle(BV.filter((x, j) => x !== b && !notWrong.includes(j))).slice(0, 3);
+  return mcq({ topic: 'vitcase', tag: 'Enzyme → vitamin', scenario: `<p class="scenario"><b>${enz}</b> ${fm(does)}.</p>`, prompt: notWrong.length ? 'The coenzyme for this decarboxylation step is made from which vitamin?' : 'Its coenzyme is made from which vitamin?', right: b.v, wrongs: others.map(x => [x.v, `${x.v} makes ${fm(x.co)}, used for ${fm(x.job)}.`, 'vitcase:enz-' + slug(b.v) + '-vs-' + slug(x.v)]), grid: true, solution: `This step needs <b>${fm(b.co)}</b>, made from <b>${b.v}</b>: ${fm(b.job)}.`, hint: 'First name the coenzyme from what the step does (hydrogens: NAD^+ or FAD; amino group: PLP; CO_2 added: biotin; CO_2 removed: TPP; one-carbon group: THF), then its vitamin.' });
 }
 
 /* ===================== Enzyme Bench: lab questions (predict → turn one control → explain → apply) ===================== */
